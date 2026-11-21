@@ -10,6 +10,7 @@ import 'package:save_links/core/widgets/brutal_button.dart';
 import 'package:save_links/core/widgets/brutal_chip.dart';
 import 'package:save_links/core/widgets/brutal_text_field.dart';
 import 'package:save_links/data/database/app_database.dart';
+import 'package:save_links/data/metadata/metadata_provider.dart';
 import 'package:save_links/data/repositories/folders_repository.dart';
 import 'package:save_links/data/repositories/links_repository.dart';
 import 'package:save_links/data/repositories/tags_repository.dart';
@@ -131,6 +132,10 @@ class _QuickSaveSheetState extends ConsumerState<QuickSaveSheet> {
       if (_selectedTagIds.isNotEmpty) {
         await linksRepo.replaceTagsForLink(id, _selectedTagIds.toList());
       }
+
+      // Background metadata fetch; never blocks save flow.
+      // ignore: discarded_futures
+      fetchAndStoreMetadata(ref, id, url);
 
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
