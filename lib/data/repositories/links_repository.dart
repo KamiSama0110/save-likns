@@ -61,6 +61,35 @@ class LinksRepository {
     return (_db.delete(_db.links)..where((t) => t.id.equals(id))).go();
   }
 
+  Future<int> restore(Link link, {List<int> tagIds = const []}) async {
+    return _db.transaction(() async {
+      final id = await _db.into(_db.links).insert(
+            LinksCompanion.insert(
+              url: link.url,
+              normalizedUrl: link.normalizedUrl,
+              title: Value(link.title),
+              description: Value(link.description),
+              author: Value(link.author),
+              thumbnailUrl: Value(link.thumbnailUrl),
+              network: link.network,
+              folderId: Value(link.folderId),
+              note: Value(link.note),
+              isFavorite: Value(link.isFavorite),
+              isArchived: Value(link.isArchived),
+              metadataStatus: Value(link.metadataStatus),
+              createdAt: link.createdAt,
+              updatedAt: DateTime.now(),
+            ),
+          );
+      for (final tagId in tagIds.toSet()) {
+        await _db.into(_db.linkTags).insert(
+              LinkTagsCompanion.insert(linkId: id, tagId: tagId),
+            );
+      }
+      return id;
+    });
+  }
+
   Future<int> setFavorite(int id, {required bool isFavorite}) {
     return updateFields(id, LinksCompanion(isFavorite: Value(isFavorite)));
   }

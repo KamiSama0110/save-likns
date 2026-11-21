@@ -3,10 +3,9 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
-
 import 'package:save_links/core/utils/url_utils.dart';
 import 'package:save_links/data/database/app_database.dart';
+import 'package:share_plus/share_plus.dart';
 
 class BackupImportResult {
   const BackupImportResult({required this.added, required this.skipped});

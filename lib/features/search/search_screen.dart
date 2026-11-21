@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:save_links/core/theme/brutal_theme.dart';
 import 'package:save_links/core/utils/network_detector.dart';
 import 'package:save_links/core/widgets/brutal_app_bar.dart';
 import 'package:save_links/core/widgets/brutal_box.dart';
-import 'package:save_links/core/widgets/brutal_card.dart';
 import 'package:save_links/core/widgets/brutal_chip.dart';
 import 'package:save_links/core/widgets/brutal_text_field.dart';
+import 'package:save_links/core/widgets/dismissible_link_tile.dart';
 import 'package:save_links/data/database/app_database.dart';
 import 'package:save_links/data/database/database_provider.dart';
 import 'package:save_links/data/repositories/folders_repository.dart';
@@ -427,19 +426,7 @@ class _SearchResults extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       itemCount: filtered.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        final link = filtered[index];
-        final net = SocialNetwork.values.byName(link.network);
-        final date = DateFormat('d MMM y', 'es').format(link.createdAt);
-        return BrutalCard(
-          title: link.title ?? link.url,
-          url: link.url,
-          networkLabel: net.label.toLowerCase(),
-          networkColor: net.color,
-          dateLabel: date,
-          onTap: () => context.push('/home/link/${link.id}'),
-        );
-      },
+      itemBuilder: (context, index) => DismissibleLinkTile(link: filtered[index]),
     );
   }
 }

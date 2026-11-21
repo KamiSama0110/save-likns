@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:save_links/core/theme/brutal_theme.dart';
 import 'package:save_links/core/utils/network_detector.dart';
 import 'package:save_links/core/widgets/brutal_app_bar.dart';
 import 'package:save_links/core/widgets/brutal_box.dart';
 import 'package:save_links/core/widgets/brutal_button.dart';
-import 'package:save_links/core/widgets/brutal_card.dart';
 import 'package:save_links/core/widgets/brutal_chip.dart';
+import 'package:save_links/core/widgets/dismissible_link_tile.dart';
 import 'package:save_links/data/database/app_database.dart';
 import 'package:save_links/data/repositories/links_repository.dart';
 import 'package:save_links/features/quick_save/quick_save_sheet.dart';
@@ -186,7 +184,7 @@ class _LinksList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
       itemCount: links.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
-      itemBuilder: (context, index) => _LinkTile(link: links[index]),
+      itemBuilder: (context, index) => DismissibleLinkTile(link: links[index]),
     );
   }
 }
@@ -206,26 +204,7 @@ class _LinksGrid extends StatelessWidget {
         childAspectRatio: 0.95,
       ),
       itemCount: links.length,
-      itemBuilder: (context, index) => _LinkTile(link: links[index]),
-    );
-  }
-}
-
-class _LinkTile extends StatelessWidget {
-  const _LinkTile({required this.link});
-  final Link link;
-
-  @override
-  Widget build(BuildContext context) {
-    final net = SocialNetwork.values.byName(link.network);
-    final date = DateFormat('d MMM y', 'es').format(link.createdAt);
-    return BrutalCard(
-      title: link.title ?? link.url,
-      url: link.url,
-      networkLabel: net.label.toLowerCase(),
-      networkColor: net.color,
-      dateLabel: date,
-      onTap: () => context.push('/home/link/${link.id}'),
+      itemBuilder: (context, index) => DismissibleLinkTile(link: links[index]),
     );
   }
 }
