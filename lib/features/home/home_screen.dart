@@ -12,6 +12,7 @@ import 'package:save_links/core/widgets/brutal_chip.dart';
 import 'package:save_links/data/database/app_database.dart';
 import 'package:save_links/data/repositories/links_repository.dart';
 import 'package:save_links/features/quick_save/quick_save_sheet.dart';
+import 'package:save_links/features/settings/settings_provider.dart';
 
 enum _HomeFilter { all, favorites, archived }
 
@@ -26,6 +27,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   _HomeFilter _filter = _HomeFilter.all;
   SocialNetwork? _networkFilter;
   bool _gridView = false;
+  SortMode _sort = SortMode.newest;
+  bool _initializedFromSettings = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initializedFromSettings) return;
+    final settings = ref.read(settingsProvider);
+    _gridView = settings.defaultView == HomeViewMode.grid;
+    _sort = settings.defaultSort;
+    _initializedFromSettings = true;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +96,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
       return true;
     }).toList();
+    filtered.sort((a, b) {
+      switch (_sort) {
+        case SortMode.newest:
+          return b.createdAt.compareTo(a.createdAt);
+        case SortMode.oldest:
+          return a.createdAt.compareTo(b.createdAt);
+        case SortMode.title:
+          final at = (a.title ?? a.url).toLowerCase();
+          final bt = (b.title ?? b.url).toLowerCase();
+          return at.compareTo(bt);
+        case SortMode.network:
+          return a.network.compareTo(b.network);
+      }
+    });
 
     return Column(
       children: [

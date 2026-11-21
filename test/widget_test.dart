@@ -4,13 +4,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-
 import 'package:save_links/app.dart';
 import 'package:save_links/data/database/app_database.dart';
 import 'package:save_links/data/database/database_provider.dart';
+import 'package:save_links/features/settings/settings_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/test_database.dart';
 
+
+Future<SharedPreferences> _prefs() async {
+  SharedPreferences.setMockInitialValues({});
+  return SharedPreferences.getInstance();
+}
 void main() {
   setupSqliteForTests();
 
@@ -28,7 +34,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(await _prefs()),
+        ],
         child: const SaveLinksApp(),
       ),
     );
@@ -73,7 +82,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(await _prefs()),
+        ],
         child: const SaveLinksApp(),
       ),
     );
