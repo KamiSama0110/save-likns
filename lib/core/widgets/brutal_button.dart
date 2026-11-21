@@ -45,6 +45,7 @@ class _BrutalButtonState extends State<BrutalButton> {
       duration: const Duration(milliseconds: 80),
       curve: Curves.easeOut,
       transform: Matrix4.translationValues(translate, translate, 0),
+      width: widget.expand ? double.infinity : null,
       padding: widget.padding,
       decoration: brutal.boxDecoration(
         color: enabled ? bg : bg.withValues(alpha: 0.5),
@@ -59,14 +60,10 @@ class _BrutalButtonState extends State<BrutalButton> {
         ),
         child: IconTheme.merge(
           data: IconThemeData(color: brutal.ink),
-          child: widget.child,
+          child: widget.expand ? Center(child: widget.child) : widget.child,
         ),
       ),
     );
-
-    if (widget.expand) {
-      content = SizedBox(width: double.infinity, child: Center(child: content));
-    }
 
     return Semantics(
       button: true,

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:save_links/features/folders/folder_links_screen.dart';
 import 'package:save_links/features/folders/folders_screen.dart';
 import 'package:save_links/features/home/home_screen.dart';
+import 'package:save_links/features/link_detail/link_detail_screen.dart';
 import 'package:save_links/features/search/search_screen.dart';
 import 'package:save_links/features/settings/settings_screen.dart';
 import 'package:save_links/features/shell/app_shell.dart';
@@ -24,6 +26,15 @@ final GoRouter appRouter = GoRouter(
               path: '/home',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: HomeScreen()),
+              routes: [
+                GoRoute(
+                  path: 'link/:id',
+                  builder: (context, state) {
+                    final id = int.parse(state.pathParameters['id']!);
+                    return LinkDetailScreen(linkId: id);
+                  },
+                ),
+              ],
             ),
           ],
         ),
@@ -33,6 +44,15 @@ final GoRouter appRouter = GoRouter(
               path: '/folders',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: FoldersScreen()),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final id = int.parse(state.pathParameters['id']!);
+                    return FolderLinksScreen(folderId: id);
+                  },
+                ),
+              ],
             ),
           ],
         ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-
 import 'package:save_links/core/theme/brutal_theme.dart';
 import 'package:save_links/core/utils/network_detector.dart';
 import 'package:save_links/core/widgets/brutal_app_bar.dart';
@@ -198,6 +198,7 @@ class _LinkTile extends StatelessWidget {
       networkLabel: net.label.toLowerCase(),
       networkColor: net.color,
       dateLabel: date,
+      onTap: () => context.push('/home/link/${link.id}'),
     );
   }
 }

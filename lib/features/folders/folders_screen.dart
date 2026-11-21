@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:save_links/core/theme/brutal_theme.dart';
+import 'package:save_links/core/utils/folder_icons.dart';
 import 'package:save_links/core/widgets/brutal_app_bar.dart';
 import 'package:save_links/core/widgets/brutal_box.dart';
 import 'package:save_links/core/widgets/brutal_button.dart';
@@ -28,12 +30,12 @@ class FoldersScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.sell_outlined),
             tooltip: 'Etiquetas',
-            onPressed: () => _showTagsManager(context, ref),
+            onPressed: () => _showTagsManager(context),
           ),
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: 'Nueva colección',
-            onPressed: () => _showFolderForm(context, ref),
+            onPressed: () => _showFolderForm(context),
           ),
         ],
       ),
@@ -60,15 +62,14 @@ class FoldersScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _showFolderForm(BuildContext context, WidgetRef ref,
-      {Folder? folder}) async {
+  Future<void> _showFolderForm(BuildContext context, {Folder? folder}) async {
     await showDialog<void>(
       context: context,
       builder: (context) => _FolderFormDialog(folder: folder),
     );
   }
 
-  Future<void> _showTagsManager(BuildContext context, WidgetRef ref) async {
+  Future<void> _showTagsManager(BuildContext context) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -81,19 +82,15 @@ class FoldersScreen extends ConsumerWidget {
   }
 }
 
-class _FoldersBody extends ConsumerWidget {
-  const _FoldersBody({
-    required this.folders,
-    required this.counts,
-    required this.tagsCount,
-  });
+class _FoldersBody extends StatelessWidget {
+  const _FoldersBody({required this.folders, required this.counts, required this.tagsCount});
 
   final List<Folder> folders;
   final Map<int, int> counts;
   final int tagsCount;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final brutal = BrutalTheme.of(context);
     if (folders.isEmpty) {
@@ -131,9 +128,8 @@ class _FoldersBody extends ConsumerWidget {
               children: [
                 const Icon(Icons.sell_outlined, size: 18),
                 const SizedBox(width: 8),
-                Text('$tagsCount etiquetas', style: theme.textTheme.bodyMedium),
-                const Spacer(),
-                Text('Gestionar desde el ícono superior', style: theme.textTheme.labelMedium),
+                Expanded(child: Text('$tagsCount etiquetas', style: theme.textTheme.bodyMedium)),
+                TextButton(onPressed: () => _showTagsManager(context), child: const Text('Gestionar')),
               ],
             ),
           ),
@@ -158,6 +154,18 @@ class _FoldersBody extends ConsumerWidget {
       ],
     );
   }
+
+  Future<void> _showTagsManager(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: const _TagsManagerSheet(),
+      ),
+    );
+  }
 }
 
 class _FolderCard extends ConsumerWidget {
@@ -167,11 +175,10 @@ class _FolderCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final brutal = BrutalTheme.of(context);
     final theme = Theme.of(context);
     final color = Color(folder.colorValue);
     return GestureDetector(
-      onTap: () => _showFolderActions(context, ref),
+      onTap: () => context.push('/folders/${folder.id}'),
       child: BrutalBox(
         color: color,
         padding: const EdgeInsets.all(12),
@@ -180,9 +187,12 @@ class _FolderCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(folder.emoji ?? '📁', style: const TextStyle(fontSize: 24)),
+                buildFolderIcon(folder.emoji, size: 28, color: Colors.black),
                 const Spacer(),
-                Icon(Icons.more_horiz, color: brutal.ink),
+                GestureDetector(
+                  onTap: () => _showFolderActions(context, ref),
+                  child: Icon(Icons.more_horiz, color: Colors.black87),
+                ),
               ],
             ),
             const Spacer(),
@@ -193,10 +203,7 @@ class _FolderCard extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 4),
-            Text(
-              '$count links',
-              style: theme.textTheme.labelMedium?.copyWith(color: Colors.black87),
-            ),
+            Text('$count links', style: theme.textTheme.labelMedium?.copyWith(color: Colors.black87)),
           ],
         ),
       ),
@@ -214,11 +221,7 @@ class _FolderCard extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: SizedBox(
                 width: double.infinity,
-                child: BrutalButton(
-                  onPressed: () => Navigator.pop(ctx, value),
-                  color: color ?? brutal.surface,
-                  child: Text(label),
-                ),
+                child: BrutalButton(onPressed: () => Navigator.pop(ctx, value), color: color ?? brutal.surface, child: Text(label)),
               ),
             );
         return Padding(
@@ -256,6 +259,9 @@ class _FolderCard extends ConsumerWidget {
       );
       if (confirm == true) {
         await ref.read(foldersRepositoryProvider).delete(folder.id);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Colección eliminada')));
+        }
       }
     }
   }
@@ -271,24 +277,21 @@ class _FolderFormDialog extends ConsumerStatefulWidget {
 
 class _FolderFormDialogState extends ConsumerState<_FolderFormDialog> {
   late final TextEditingController _name;
-  late final TextEditingController _emoji;
   late int _colorValue;
-  static const _colors = [
-    0xFFFFD93D, 0xFFFF6B9D, 0xFFA3E635, 0xFF4D96FF, 0xFFFF9F1C, 0xFFB388FF, 0xFF5CE1E6, 0xFFFFFFFF,
-  ];
+  late String _iconKey;
+  static const _colors = [0xFFFFD93D, 0xFFFF6B9D, 0xFFA3E635, 0xFF4D96FF, 0xFFFF9F1C, 0xFFB388FF, 0xFF5CE1E6, 0xFFFFFFFF];
 
   @override
   void initState() {
     super.initState();
     _name = TextEditingController(text: widget.folder?.name ?? '');
-    _emoji = TextEditingController(text: widget.folder?.emoji ?? '');
     _colorValue = widget.folder?.colorValue ?? _colors.first;
+    _iconKey = widget.folder?.emoji ?? 'folder';
   }
 
   @override
   void dispose() {
     _name.dispose();
-    _emoji.dispose();
     super.dispose();
   }
 
@@ -309,9 +312,44 @@ class _FolderFormDialogState extends ConsumerState<_FolderFormDialog> {
               Text(isEdit ? 'Editar colección' : 'Nueva colección', style: theme.textTheme.headlineSmall),
               const SizedBox(height: 12),
               BrutalTextField(controller: _name, label: 'Nombre'),
-              const SizedBox(height: 10),
-              BrutalTextField(controller: _emoji, label: 'Emoji (opcional)', hint: '📁'),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
+              Text('Ícono', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 5,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                ),
+                itemCount: folderIconOptions.length,
+                itemBuilder: (context, index) {
+                  final opt = folderIconOptions[index];
+                  final selected = _iconKey == opt.key;
+                  final selectedColor = Color(_colorValue);
+                  final bg = selected ? selectedColor : brutal.surface;
+                  final fg = selected
+                      ? (selectedColor.computeLuminance() > 0.5
+                          ? Colors.black
+                          : Colors.white)
+                      : brutal.ink;
+                  return GestureDetector(
+                    onTap: () => setState(() => _iconKey = opt.key),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: bg,
+                        border: Border.all(
+                          color: brutal.ink,
+                          width: selected ? 3 : 2,
+                        ),
+                      ),
+                      child: Icon(opt.icon, size: 22, color: fg),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
               Text('Color', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
               Wrap(
@@ -335,20 +373,9 @@ class _FolderFormDialogState extends ConsumerState<_FolderFormDialog> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Expanded(
-                    child: BrutalButton(
-                      onPressed: () => Navigator.pop(context),
-                      color: brutal.surface,
-                      child: const Text('Cancelar'),
-                    ),
-                  ),
+                  Expanded(child: BrutalButton(onPressed: () => Navigator.pop(context), color: brutal.surface, child: const Text('Cancelar'))),
                   const SizedBox(width: 8),
-                  Expanded(
-                    child: BrutalButton(
-                      onPressed: _save,
-                      child: Text(isEdit ? 'Guardar' : 'Crear'),
-                    ),
-                  ),
+                  Expanded(child: BrutalButton(onPressed: _save, child: Text(isEdit ? 'Guardar' : 'Crear'))),
                 ],
               ),
             ],
@@ -361,20 +388,11 @@ class _FolderFormDialogState extends ConsumerState<_FolderFormDialog> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) return;
-    final emoji = _emoji.text.trim();
     final repo = ref.read(foldersRepositoryProvider);
     if (widget.folder == null) {
-      await repo.create(
-        name: name,
-        colorValue: _colorValue,
-        emoji: emoji.isEmpty ? null : emoji,
-      );
+      await repo.create(name: name, colorValue: _colorValue, emoji: _iconKey);
     } else {
-      await repo.update(widget.folder!.copyWith(
-        name: name,
-        colorValue: _colorValue,
-        emoji: Value(emoji.isEmpty ? null : emoji),
-      ));
+      await repo.update(widget.folder!.copyWith(name: name, colorValue: _colorValue, emoji: Value(_iconKey)));
     }
     if (mounted) Navigator.pop(context);
   }
@@ -389,10 +407,7 @@ class _TagsManagerSheet extends ConsumerStatefulWidget {
 class _TagsManagerSheetState extends ConsumerState<_TagsManagerSheet> {
   final _controller = TextEditingController();
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  void dispose() { _controller.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
@@ -432,16 +447,13 @@ class _TagsManagerSheetState extends ConsumerState<_TagsManagerSheet> {
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: tags.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 8),
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           final tag = tags[index];
                           return Row(
                             children: [
                               Expanded(child: Text(tag.name, style: theme.textTheme.bodyLarge)),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () => ref.read(tagsRepositoryProvider).delete(tag.id),
-                              ),
+                              IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => ref.read(tagsRepositoryProvider).delete(tag.id)),
                             ],
                           );
                         },
