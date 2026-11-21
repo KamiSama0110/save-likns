@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,10 +10,37 @@ import 'package:save_links/core/widgets/brutal_app_bar.dart';
 import 'package:save_links/core/widgets/brutal_box.dart';
 import 'package:save_links/core/widgets/brutal_button.dart';
 import 'package:save_links/core/widgets/brutal_chip.dart';
+import 'package:save_links/data/backup/backup_provider.dart';
 import 'package:save_links/features/settings/settings_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(backupServiceProvider).exportAndShare();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('No se pudo exportar: $e')));
+    }
+  }
+
+  Future<void> _import(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+      );
+      final path = picked?.files.single.path;
+      if (path == null) return;
+      final content = await File(path).readAsString();
+      final result = await ref.read(backupServiceProvider).importFromJsonString(content);
+      messenger.showSnackBar(SnackBar(content: Text('${result.added} añadidos, ${result.skipped} omitidos')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('No se pudo importar: $e')));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -156,7 +186,23 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Exportar, importar y gestionar etiquetas se completarán en los siguientes pasos.', style: theme.textTheme.bodyMedium),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    BrutalButton(
+                      onPressed: () => _export(context, ref),
+                      child: const Text('Exportar backup'),
+                    ),
+                    BrutalButton(
+                      onPressed: () => _import(context, ref),
+                      color: brutal.surface,
+                      child: const Text('Importar backup'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text('La importación omite links cuya URL normalizada ya existe.', style: theme.textTheme.bodySmall),
               ],
             ),
           ),
