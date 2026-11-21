@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:save_links/core/theme/brutal_theme.dart';
+import 'package:save_links/features/shell/share_intent_listener.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -25,11 +26,12 @@ class AppShell extends StatelessWidget {
       _NavItem(label: 'Ajustes', icon: Icons.settings),
     ];
 
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
+    return ShareIntentListener(
+      child: Scaffold(
+        body: navigationShell,
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: brutal.boxDecoration(color: brutal.surface),
@@ -46,6 +48,7 @@ class AppShell extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
