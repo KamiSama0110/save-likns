@@ -44,7 +44,7 @@ class FolderLinksScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('No se pudieron cargar los links de la colección.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge))),
       ),
     );
   }

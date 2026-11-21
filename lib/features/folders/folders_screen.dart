@@ -54,10 +54,10 @@ class FoldersScreen extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Error: $e')),
+          error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('No se pudieron cargar las colecciones.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge))),
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('No se pudieron cargar las colecciones.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge))),
       ),
     );
   }
@@ -129,7 +129,7 @@ class _FoldersBody extends StatelessWidget {
                 const Icon(Icons.sell_outlined, size: 18),
                 const SizedBox(width: 8),
                 Expanded(child: Text('$tagsCount etiquetas', style: theme.textTheme.bodyMedium)),
-                TextButton(onPressed: () => _showTagsManager(context), child: const Text('Gestionar')),
+                BrutalButton(onPressed: () => _showTagsManager(context), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), child: const Text('Gestionar')),
               ],
             ),
           ),
@@ -459,8 +459,8 @@ class _TagsManagerSheetState extends ConsumerState<_TagsManagerSheet> {
                         },
                       ),
                     ),
-              loading: () => const CircularProgressIndicator(),
-              error: (e, _) => Text('Error: $e'),
+              loading: () => const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()),
+              error: (e, _) => Text('No se pudieron cargar las etiquetas', style: theme.textTheme.bodyMedium),
             ),
           ],
         ),

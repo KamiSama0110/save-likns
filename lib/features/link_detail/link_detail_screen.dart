@@ -134,7 +134,7 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
         appBar: BrutalAppBar(title: 'Link', leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).pop())),
-        body: Center(child: Text('Error: $e')),
+        body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('No se pudo cargar el link.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge))),
       ),
     );
   }

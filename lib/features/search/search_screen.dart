@@ -109,7 +109,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('No se pudo cargar la búsqueda.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge))),
       ),
     );
   }

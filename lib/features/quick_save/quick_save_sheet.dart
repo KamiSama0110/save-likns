@@ -272,7 +272,7 @@ class _QuickSaveSheetState extends ConsumerState<QuickSaveSheet> {
                 ],
               ),
               loading: () => const SizedBox(height: 32),
-              error: (e, _) => Text('Error al cargar carpetas: $e'),
+              error: (e, _) => Text('No se pudieron cargar las carpetas', style: theme.textTheme.bodySmall),
             ),
             const SizedBox(height: 12),
             Text('Etiquetas', style: theme.textTheme.titleMedium),
@@ -297,7 +297,7 @@ class _QuickSaveSheetState extends ConsumerState<QuickSaveSheet> {
                 ],
               ),
               loading: () => const SizedBox(height: 32),
-              error: (e, _) => Text('Error al cargar etiquetas: $e'),
+              error: (e, _) => Text('No se pudieron cargar las etiquetas', style: theme.textTheme.bodySmall),
             ),
             const SizedBox(height: 8),
             Row(
