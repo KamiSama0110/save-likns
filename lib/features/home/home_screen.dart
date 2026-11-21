@@ -48,11 +48,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         title: 'Inicio',
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
-            tooltip: 'Buscar',
-            onPressed: () {},
-          ),
-          IconButton(
             icon: Icon(_gridView ? Icons.view_list : Icons.grid_view),
             tooltip: _gridView ? 'Vista lista' : 'Vista cuadrícula',
             onPressed: () => setState(() => _gridView = !_gridView),
@@ -163,11 +158,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         Expanded(
-          child: filtered.isEmpty
-              ? _EmptyState(filter: _filter)
-              : _gridView
-                  ? _LinksGrid(links: filtered)
-                  : _LinksList(links: filtered),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: filtered.isEmpty
+                ? _EmptyState(key: ValueKey('empty-${_filter.name}'), filter: _filter)
+                : _gridView
+                    ? _LinksGrid(key: const ValueKey('grid'), links: filtered)
+                    : _LinksList(key: const ValueKey('list'), links: filtered),
+          ),
         ),
       ],
     );
@@ -175,7 +175,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _LinksList extends StatelessWidget {
-  const _LinksList({required this.links});
+  const _LinksList({super.key, required this.links});
   final List<Link> links;
 
   @override
@@ -190,7 +190,7 @@ class _LinksList extends StatelessWidget {
 }
 
 class _LinksGrid extends StatelessWidget {
-  const _LinksGrid({required this.links});
+  const _LinksGrid({super.key, required this.links});
   final List<Link> links;
 
   @override
@@ -210,7 +210,7 @@ class _LinksGrid extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.filter});
+  const _EmptyState({super.key, required this.filter});
   final _HomeFilter filter;
 
   @override

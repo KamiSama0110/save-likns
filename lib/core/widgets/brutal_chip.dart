@@ -47,7 +47,9 @@ class BrutalChip extends StatelessWidget {
       ],
     );
 
-    final box = Container(
+    final box = AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: brutal.boxDecoration(
         color: bg,
@@ -60,7 +62,12 @@ class BrutalChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: box,
+      child: AnimatedScale(
+        scale: selected ? 1.0 : 0.98,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOut,
+        child: box,
+      ),
     );
   }
 }

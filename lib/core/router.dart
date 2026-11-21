@@ -24,14 +24,13 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/home',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: HomeScreen()),
+              pageBuilder: (context, state) => _fadePage(state, const HomeScreen()),
               routes: [
                 GoRoute(
                   path: 'link/:id',
-                  builder: (context, state) {
+                  pageBuilder: (context, state) {
                     final id = int.parse(state.pathParameters['id']!);
-                    return LinkDetailScreen(linkId: id);
+                    return _slidePage(state, LinkDetailScreen(linkId: id));
                   },
                 ),
               ],
@@ -42,14 +41,13 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/folders',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: FoldersScreen()),
+              pageBuilder: (context, state) => _fadePage(state, const FoldersScreen()),
               routes: [
                 GoRoute(
                   path: ':id',
-                  builder: (context, state) {
+                  pageBuilder: (context, state) {
                     final id = int.parse(state.pathParameters['id']!);
-                    return FolderLinksScreen(folderId: id);
+                    return _slidePage(state, FolderLinksScreen(folderId: id));
                   },
                 ),
               ],
@@ -60,8 +58,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/search',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: SearchScreen()),
+              pageBuilder: (context, state) => _fadePage(state, const SearchScreen()),
             ),
           ],
         ),
@@ -69,8 +66,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/settings',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: SettingsScreen()),
+              pageBuilder: (context, state) => _fadePage(state, const SettingsScreen()),
             ),
           ],
         ),
@@ -78,3 +74,38 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
+
+
+CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 220),
+    reverseTransitionDuration: const Duration(milliseconds: 180),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      );
+    },
+  );
+}
+
+CustomTransitionPage<void> _slidePage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(begin: const Offset(0.04, 0), end: Offset.zero).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}

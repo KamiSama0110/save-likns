@@ -78,7 +78,9 @@ class _BrutalNavButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
@@ -89,7 +91,11 @@ class _BrutalNavButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(item.icon, size: 22, color: brutal.ink),
+            AnimatedScale(
+              scale: selected ? 1.05 : 1.0,
+              duration: const Duration(milliseconds: 180),
+              child: Icon(item.icon, size: 22, color: brutal.ink),
+            ),
             const SizedBox(height: 2),
             Text(
               item.label,

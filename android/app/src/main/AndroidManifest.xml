@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="save_links"
+        android:label="Save Links"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

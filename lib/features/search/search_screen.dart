@@ -58,7 +58,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                 child: BrutalTextField(
                   controller: _queryController,
-                  hint: 'Buscar por título, nota, autor, url o etiqueta...',
+                  hint: 'Buscar por título, nota, url o etiqueta...',
                   onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
                 ),
               ),
