@@ -118,5 +118,5 @@ final linksRepositoryProvider = Provider<LinksRepository>((ref) {
 });
 
 final linksStreamProvider = StreamProvider<List<Link>>((ref) {
-  return ref.watch(linksRepositoryProvider).watchAll();
+  return ref.watch(linksRepositoryProvider).watchAll(includeArchived: true);
 });
