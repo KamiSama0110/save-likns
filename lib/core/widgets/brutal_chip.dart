@@ -20,7 +20,10 @@ class BrutalChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brutal = BrutalTheme.of(context);
+    final brutal = Theme.of(context).extension<BrutalTheme>() ??
+        (Theme.of(context).brightness == Brightness.dark
+            ? BrutalTheme.dark()
+            : BrutalTheme.light());
     final bg = selected ? brutal.accent : (color ?? brutal.surface);
     final content = Row(
       mainAxisSize: MainAxisSize.min,

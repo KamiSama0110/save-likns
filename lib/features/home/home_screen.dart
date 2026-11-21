@@ -11,6 +11,7 @@ import 'package:save_links/core/widgets/brutal_card.dart';
 import 'package:save_links/core/widgets/brutal_chip.dart';
 import 'package:save_links/data/database/app_database.dart';
 import 'package:save_links/data/repositories/links_repository.dart';
+import 'package:save_links/features/quick_save/quick_save_sheet.dart';
 
 enum _HomeFilter { all, favorites, archived }
 
@@ -52,7 +53,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
-      floatingActionButton: _BrutalFab(onPressed: () {}),
+      floatingActionButton: _BrutalFab(
+        onPressed: () => QuickSaveSheet.show(context),
+      ),
     );
   }
 
@@ -230,7 +233,10 @@ class _EmptyState extends StatelessWidget {
               Text(sub, style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
               if (filter == _HomeFilter.all) ...[
                 const SizedBox(height: 16),
-                BrutalButton(onPressed: () {}, child: const Text('Añadir link')),
+                BrutalButton(
+                  onPressed: () => QuickSaveSheet.show(context),
+                  child: const Text('Añadir link'),
+                ),
               ],
             ],
           ),

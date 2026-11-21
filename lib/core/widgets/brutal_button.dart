@@ -32,7 +32,10 @@ class _BrutalButtonState extends State<BrutalButton> {
 
   @override
   Widget build(BuildContext context) {
-    final brutal = BrutalTheme.of(context);
+    final brutal = Theme.of(context).extension<BrutalTheme>() ??
+        (Theme.of(context).brightness == Brightness.dark
+            ? BrutalTheme.dark()
+            : BrutalTheme.light());
     final offset = _pressed ? 0.0 : brutal.shadowOffset;
     final translate = _pressed ? brutal.shadowOffset : 0.0;
     final enabled = widget.onPressed != null;

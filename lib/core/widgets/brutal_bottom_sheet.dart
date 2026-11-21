@@ -14,7 +14,10 @@ class BrutalBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brutal = BrutalTheme.of(context);
+    final brutal = Theme.of(context).extension<BrutalTheme>() ??
+        (Theme.of(context).brightness == Brightness.dark
+            ? BrutalTheme.dark()
+            : BrutalTheme.light());
     final theme = Theme.of(context);
     return SafeArea(
       top: false,
