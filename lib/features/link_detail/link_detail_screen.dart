@@ -77,25 +77,29 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
       _feedback('Ingresa un link válido');
       return;
     }
-    final existing = await repo.getByNormalizedUrl(normalizedUrl);
-    if (existing != null && existing.id != link.id) {
-      _feedback('Ese link ya existe en otro registro');
-      return;
+    try {
+      final existing = await repo.getByNormalizedUrl(normalizedUrl);
+      if (existing != null && existing.id != link.id) {
+        _feedback('Ese link ya existe en otro registro');
+        return;
+      }
+      final network = SocialNetwork.fromUrl(url).name;
+      await repo.update(link.copyWith(
+        url: url,
+        normalizedUrl: normalizedUrl,
+        network: network,
+        title: Value(title.isEmpty ? null : title),
+        note: Value(note.isEmpty ? null : note),
+        folderId: Value(_folderId),
+        updatedAt: DateTime.now(),
+      ));
+      await repo.replaceTagsForLink(link.id, _tagIds.toList());
+      if (!mounted) return;
+      setState(() => _editing = false);
+      _feedback('Cambios guardados');
+    } catch (_) {
+      _feedback('No se pudieron guardar los cambios');
     }
-    final network = SocialNetwork.fromUrl(url).name;
-    await repo.update(link.copyWith(
-      url: url,
-      normalizedUrl: normalizedUrl,
-      network: network,
-      title: Value(title.isEmpty ? null : title),
-      note: Value(note.isEmpty ? null : note),
-      folderId: Value(_folderId),
-      updatedAt: DateTime.now(),
-    ));
-    await repo.replaceTagsForLink(link.id, _tagIds.toList());
-    if (!mounted) return;
-    setState(() => _editing = false);
-    _feedback('Cambios guardados');
   }
 
   void _feedback(String msg) {
@@ -285,8 +289,12 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
                       BrutalButton(onPressed: () { Share.share(link.url); _feedback('Compartiendo link'); }, color: brutal.surface, expand: true, child: const Text('Compartir')),
                       BrutalButton(
                         onPressed: () async {
-                          await ref.read(linksRepositoryProvider).setFavorite(link.id, isFavorite: !link.isFavorite);
-                          _feedback(link.isFavorite ? 'Quitado de favoritos' : 'Añadido a favoritos');
+                          try {
+                            await ref.read(linksRepositoryProvider).setFavorite(link.id, isFavorite: !link.isFavorite);
+                            _feedback(link.isFavorite ? 'Quitado de favoritos' : 'Añadido a favoritos');
+                          } catch (_) {
+                            _feedback('No se pudo actualizar favorito');
+                          }
                         },
                         color: brutal.surface,
                         expand: true,
@@ -294,8 +302,12 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
                       ),
                       BrutalButton(
                         onPressed: () async {
-                          await ref.read(linksRepositoryProvider).setArchived(link.id, isArchived: !link.isArchived);
-                          _feedback(link.isArchived ? 'Desarchivado' : 'Archivado');
+                          try {
+                            await ref.read(linksRepositoryProvider).setArchived(link.id, isArchived: !link.isArchived);
+                            _feedback(link.isArchived ? 'Desarchivado' : 'Archivado');
+                          } catch (_) {
+                            _feedback('No se pudo actualizar el archivo');
+                          }
                         },
                         color: brutal.surface,
                         expand: true,
@@ -303,10 +315,14 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
                       ),
                       BrutalButton(
                         onPressed: () async {
-                          await ref.read(linksRepositoryProvider).updateFields(link.id, const LinksCompanion(metadataStatus: Value('pending')));
-                          // ignore: discarded_futures
-                          fetchAndStoreMetadata(ref, link.id, link.url);
-                          _feedback('Reintentando metadatos...');
+                          try {
+                            await ref.read(linksRepositoryProvider).updateFields(link.id, const LinksCompanion(metadataStatus: Value('pending')));
+                            // ignore: discarded_futures
+                            fetchAndStoreMetadata(ref, link.id, link.url);
+                            _feedback('Reintentando metadatos...');
+                          } catch (_) {
+                            _feedback('No se pudo reintentar metadatos');
+                          }
                         },
                         color: brutal.surface,
                         expand: true,
@@ -358,8 +374,12 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    await ref.read(linksRepositoryProvider).delete(link.id);
-    if (mounted) Navigator.of(context).pop();
+    try {
+      await ref.read(linksRepositoryProvider).delete(link.id);
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      _feedback('No se pudo eliminar el link');
+    }
   }
 }
 

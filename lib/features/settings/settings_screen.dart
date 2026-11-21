@@ -20,8 +20,9 @@ class SettingsScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(backupServiceProvider).exportAndShare();
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('No se pudo exportar: $e')));
+      messenger.showSnackBar(const SnackBar(content: Text('Backup exportado')));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('No se pudo exportar el backup')));
     }
   }
 
@@ -37,8 +38,8 @@ class SettingsScreen extends ConsumerWidget {
       final content = await File(path).readAsString();
       final result = await ref.read(backupServiceProvider).importFromJsonString(content);
       messenger.showSnackBar(SnackBar(content: Text('${result.added} añadidos, ${result.skipped} omitidos')));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('No se pudo importar: $e')));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('No se pudo importar el backup. Verifica el archivo.')));
     }
   }
 
