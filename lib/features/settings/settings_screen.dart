@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -19,8 +20,23 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _export(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(backupServiceProvider).exportAndShare();
-      messenger.showSnackBar(const SnackBar(content: Text('Backup exportado')));
+      final service = ref.read(backupServiceProvider);
+      final json = await service.exportJsonString();
+      final bytes = utf8.encode(json);
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: 'Guardar backup',
+        fileName: service.defaultBackupFileName(),
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+        bytes: bytes,
+      );
+      if (path == null) return;
+      // On some platforms saveFile returns a path but doesn't write bytes.
+      final file = File(path);
+      if (!await file.exists() || await file.length() == 0) {
+        await file.writeAsBytes(bytes);
+      }
+      messenger.showSnackBar(const SnackBar(content: Text('Backup guardado')));
     } catch (_) {
       messenger.showSnackBar(const SnackBar(content: Text('No se pudo exportar el backup')));
     }

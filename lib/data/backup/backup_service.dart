@@ -1,11 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
 import 'package:save_links/core/utils/url_utils.dart';
 import 'package:save_links/data/database/app_database.dart';
-import 'package:share_plus/share_plus.dart';
 
 class BackupImportResult {
   const BackupImportResult({required this.added, required this.skipped});
@@ -19,13 +17,14 @@ class BackupService {
 
   final AppDatabase _db;
 
-  Future<void> exportAndShare() async {
+  Future<String> exportJsonString() async {
     final payload = await exportJson();
+    return const JsonEncoder.withIndent('  ').convert(payload);
+  }
+
+  String defaultBackupFileName() {
     final timestamp = DateFormat('yyyyMMdd').format(DateTime.now());
-    final dir = await Directory.systemTemp.createTemp('save_links_backup_');
-    final file = File('${dir.path}/save_links_backup_$timestamp.json');
-    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(payload));
-    await Share.shareXFiles([XFile(file.path)], text: 'Backup de Save Links');
+    return 'save_links_backup_$timestamp.json';
   }
 
   Future<Map<String, dynamic>> exportJson() async {
