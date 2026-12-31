@@ -10,38 +10,23 @@ import 'package:save_links/data/database/app_database.dart';
 import 'package:save_links/data/repositories/links_repository.dart';
 
 class DismissibleLinkTile extends ConsumerWidget {
-  const DismissibleLinkTile({super.key, required this.link, this.compact = false});
+  const DismissibleLinkTile({super.key, required this.link});
 
   final Link link;
-
-  /// Grid layout: preview image on top instead of the side thumbnail.
-  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brutal = BrutalTheme.of(context);
     final net = SocialNetwork.values.byName(link.network);
     final date = DateFormat('d MMM y', 'es').format(link.createdAt);
-    void openDetail() => context.push('/home/link/${link.id}');
-    final Widget card = compact
-        ? BrutalGridCard(
-            title: link.title ?? link.url,
-            networkLabel: net.label.toLowerCase(),
-            networkColor: net.color,
-            networkIcon: net.icon,
-            thumbnailUrl: link.thumbnailUrl,
-            dateLabel: date,
-            onTap: openDetail,
-          )
-        : BrutalCard(
-            title: link.title ?? link.url,
-            url: link.url,
-            networkLabel: net.label.toLowerCase(),
-            networkColor: net.color,
-            thumbnailUrl: link.thumbnailUrl,
-            dateLabel: date,
-            onTap: openDetail,
-          );
+    final card = BrutalCard(
+      title: link.title ?? link.url,
+      url: link.url,
+      networkLabel: net.label.toLowerCase(),
+      networkColor: net.color,
+      dateLabel: date,
+      onTap: () => context.push('/home/link/${link.id}'),
+    );
 
     return Dismissible(
       key: ValueKey('link-${link.id}-${link.isArchived}-${link.updatedAt.millisecondsSinceEpoch}'),

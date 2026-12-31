@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:save_links/core/theme/brutal_theme.dart';
@@ -13,7 +12,6 @@ class BrutalCard extends StatelessWidget {
     required this.networkColor,
     this.folderLabel,
     this.dateLabel,
-    this.thumbnailUrl,
     this.onTap,
   });
 
@@ -23,14 +21,12 @@ class BrutalCard extends StatelessWidget {
   final Color networkColor;
   final String? folderLabel;
   final String? dateLabel;
-  final String? thumbnailUrl;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final brutal = BrutalTheme.of(context);
     final theme = Theme.of(context);
-    final thumb = thumbnailUrl;
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -87,152 +83,9 @@ class BrutalCard extends StatelessWidget {
       ],
     );
 
-    final Widget content;
-    if (thumb != null && thumb.isNotEmpty) {
-      content = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: body),
-          const SizedBox(width: 10),
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: networkColor,
-              border: brutal.border,
-              borderRadius: brutal.borderRadius,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: CachedNetworkImage(
-              imageUrl: thumb,
-              fit: BoxFit.cover,
-              fadeInDuration: const Duration(milliseconds: 150),
-              placeholder: (_, _) => const SizedBox.shrink(),
-              errorWidget: (_, _, _) => const SizedBox.shrink(),
-            ),
-          ),
-        ],
-      );
-    } else {
-      content = body;
-    }
-
     final card = BrutalBox(
       padding: const EdgeInsets.all(12),
-      child: content,
-    );
-
-    if (onTap == null) return card;
-    return _PressableCard(onTap: onTap!, child: card);
-  }
-}
-
-/// Compact card for the grid view: preview image on top, title and date below.
-class BrutalGridCard extends StatelessWidget {
-  const BrutalGridCard({
-    super.key,
-    required this.title,
-    required this.networkLabel,
-    required this.networkColor,
-    required this.networkIcon,
-    this.thumbnailUrl,
-    this.dateLabel,
-    this.onTap,
-  });
-
-  final String title;
-  final String networkLabel;
-  final Color networkColor;
-  final String networkIcon;
-  final String? thumbnailUrl;
-  final String? dateLabel;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final brutal = BrutalTheme.of(context);
-    final theme = Theme.of(context);
-    final thumb = thumbnailUrl;
-
-    final fallback = Container(
-      color: networkColor,
-      alignment: Alignment.center,
-      child: Text(
-        networkIcon,
-        style: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.w900,
-          color: brutal.ink,
-        ),
-      ),
-    );
-
-    final Widget image;
-    if (thumb != null && thumb.isNotEmpty) {
-      image = CachedNetworkImage(
-        imageUrl: thumb,
-        fit: BoxFit.cover,
-        fadeInDuration: const Duration(milliseconds: 150),
-        placeholder: (_, _) => fallback,
-        errorWidget: (_, _, _) => fallback,
-      );
-    } else {
-      image = fallback;
-    }
-
-    final card = BrutalBox(
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                border: brutal.border,
-                borderRadius: brutal.borderRadius,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  image,
-                  Positioned(
-                    left: 4,
-                    top: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: networkColor,
-                        border: brutal.border,
-                        borderRadius: brutal.borderRadius,
-                      ),
-                      child: Text(
-                        networkLabel,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: brutal.ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(fontSize: 14),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (dateLabel != null) ...[
-            const SizedBox(height: 4),
-            Text(dateLabel!, style: theme.textTheme.labelSmall),
-          ],
-        ],
-      ),
+      child: body,
     );
 
     if (onTap == null) return card;
