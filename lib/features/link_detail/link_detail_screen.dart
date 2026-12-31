@@ -193,7 +193,6 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
                       _InfoRow(label: 'Nota', value: link.note?.isNotEmpty == true ? link.note! : 'Sin nota'),
                       _InfoRow(label: 'Creado', value: fmt.format(link.createdAt)),
                       _InfoRow(label: 'Actualizado', value: fmt.format(link.updatedAt)),
-                      _InfoRow(label: 'Vista previa', value: _previewStatusLabel(link.metadataStatus)),
                     ],
                   ),
                 ),
@@ -411,17 +410,6 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
         ],
       ),
     );
-  }
-
-  String _previewStatusLabel(String status) {
-    switch (status) {
-      case 'done':
-        return 'Lista';
-      case 'pending':
-        return 'Obteniendo…';
-      default:
-        return 'No disponible (puedes reintentar)';
-    }
   }
 
   Future<void> _open(String url) async {
