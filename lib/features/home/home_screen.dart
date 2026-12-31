@@ -201,10 +201,10 @@ class _LinksGrid extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 0.95,
+        childAspectRatio: 0.9,
       ),
       itemCount: links.length,
-      itemBuilder: (context, index) => DismissibleLinkTile(link: links[index]),
+      itemBuilder: (context, index) => DismissibleLinkTile(link: links[index], compact: true),
     );
   }
 }
