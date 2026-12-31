@@ -17,6 +17,9 @@ class BackupService {
 
   final AppDatabase _db;
 
+  /// Versions of the backup format this service can import.
+  static const Set<int> _supportedVersions = {1, 2};
+
   Future<String> exportJsonString() async {
     final payload = await exportJson();
     return const JsonEncoder.withIndent('  ').convert(payload);
@@ -89,7 +92,7 @@ class BackupService {
       throw const FormatException('Formato de backup inválido');
     }
     final version = decoded['version'];
-    if (version != 1) {
+    if (!_supportedVersions.contains(version)) {
       throw FormatException('Versión de backup no soportada: $version');
     }
 
@@ -155,19 +158,24 @@ class BackupService {
         final folderId = folderName == null ? null : folderIdByName[folderName];
         final createdAt =
             DateTime.tryParse(raw['createdAt'] as String? ?? '')?.toUtc() ?? DateTime.now().toUtc();
+        final title = raw['title'] as String?;
+        final thumbnailUrl = raw['thumbnailUrl'] as String?;
+        final hasMetadata = (title?.trim().isNotEmpty ?? false) ||
+            (thumbnailUrl?.trim().isNotEmpty ?? false);
         final linkId = await _db.into(_db.links).insert(
               LinksCompanion.insert(
                 url: url,
                 normalizedUrl: normalized,
-                title: Value(raw['title'] as String?),
+                title: Value(title),
                 description: Value(raw['description'] as String?),
                 author: Value(raw['author'] as String?),
-                thumbnailUrl: Value(raw['thumbnailUrl'] as String?),
+                thumbnailUrl: Value(thumbnailUrl),
                 network: (raw['network'] as String?) ?? 'other',
                 folderId: Value(folderId),
                 note: Value(raw['note'] as String?),
                 isFavorite: Value(raw['isFavorite'] as bool? ?? false),
                 isArchived: Value(raw['isArchived'] as bool? ?? false),
+                metadataStatus: Value(hasMetadata ? 'done' : 'pending'),
                 createdAt: createdAt,
                 updatedAt: createdAt,
               ),

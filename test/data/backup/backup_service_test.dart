@@ -56,4 +56,83 @@ void main() {
     expect(result2.skipped, 1);
     expect((await db2.select(db2.links).get()).length, 1);
   });
+
+  test('rechaza un archivo con formato invalido', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    final service = BackupService(db);
+
+    expect(() => service.importFromJsonString('[]'), throwsFormatException);
+    expect(() => service.importFromJsonString('{'), throwsFormatException);
+  });
+
+  test('rechaza una version de backup no soportada', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    final service = BackupService(db);
+
+    expect(
+      () => service.importFromJsonString(jsonEncode({'version': 99})),
+      throwsFormatException,
+    );
+  });
+
+  test('acepta backups de version 2', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    final service = BackupService(db);
+
+    final result = await service.importFromJsonString(
+      jsonEncode({
+        'version': 2,
+        'links': [
+          {'url': 'https://example.com/v2', 'network': 'other'},
+        ],
+      }),
+    );
+
+    expect(result.added, 1);
+  });
+
+  test('los links importados con metadatos quedan en done y el resto en pending', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    final service = BackupService(db);
+
+    await service.importFromJsonString(
+      jsonEncode({
+        'version': 1,
+        'links': [
+          {'url': 'https://example.com/con-titulo', 'title': 'Con titulo', 'network': 'other'},
+          {'url': 'https://example.com/sin-titulo', 'network': 'other'},
+        ],
+      }),
+    );
+
+    final links = await db.select(db.links).get();
+    final withTitle = links.firstWhere((l) => l.url.endsWith('con-titulo'));
+    final withoutTitle = links.firstWhere((l) => l.url.endsWith('sin-titulo'));
+    expect(withTitle.metadataStatus, 'done');
+    expect(withoutTitle.metadataStatus, 'pending');
+  });
+
+  test('detecta duplicados dentro del mismo archivo usando la URL normalizada', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    final service = BackupService(db);
+
+    final result = await service.importFromJsonString(
+      jsonEncode({
+        'version': 1,
+        'links': [
+          {'url': 'https://example.com/a', 'network': 'other'},
+          {'url': 'https://www.example.com/a?utm_source=x', 'network': 'other'},
+        ],
+      }),
+    );
+
+    expect(result.added, 1);
+    expect(result.skipped, 1);
+    expect((await db.select(db.links).get()).length, 1);
+  });
 }
