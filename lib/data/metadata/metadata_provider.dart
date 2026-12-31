@@ -11,9 +11,12 @@ final metadataServiceProvider = Provider<MetadataService>((ref) {
   return service;
 });
 
-Future<void> fetchAndStoreMetadata(WidgetRef ref, int linkId, String url) async {
-  final service = ref.read(metadataServiceProvider);
-  final repo = ref.read(linksRepositoryProvider);
+Future<void> fetchAndStoreMetadata({
+  required MetadataService service,
+  required LinksRepository repo,
+  required int linkId,
+  required String url,
+}) async {
   try {
     final metadata = await service.fetch(url);
     if (metadata == null) {

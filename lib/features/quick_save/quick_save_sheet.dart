@@ -136,7 +136,12 @@ class _QuickSaveSheetState extends ConsumerState<QuickSaveSheet> {
 
       // Background metadata fetch; never blocks save flow.
       // ignore: discarded_futures
-      fetchAndStoreMetadata(ref, id, url);
+      fetchAndStoreMetadata(
+        service: ref.read(metadataServiceProvider),
+        repo: linksRepo,
+        linkId: id,
+        url: url,
+      );
 
       if (mounted) Navigator.of(context).pop();
     } catch (e) {

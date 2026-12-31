@@ -318,7 +318,12 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
                           try {
                             await ref.read(linksRepositoryProvider).updateFields(link.id, const LinksCompanion(metadataStatus: Value('pending')));
                             // ignore: discarded_futures
-                            fetchAndStoreMetadata(ref, link.id, link.url);
+                            fetchAndStoreMetadata(
+                              service: ref.read(metadataServiceProvider),
+                              repo: ref.read(linksRepositoryProvider),
+                              linkId: link.id,
+                              url: link.url,
+                            );
                             _feedback('Reintentando metadatos...');
                           } catch (_) {
                             _feedback('No se pudo reintentar metadatos');
