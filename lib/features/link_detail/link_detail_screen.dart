@@ -173,20 +173,7 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (link.thumbnailUrl != null && link.thumbnailUrl!.isNotEmpty)
-                  ClipRRect(
-                    borderRadius: brutal.borderRadius,
-                    child: CachedNetworkImage(
-                      imageUrl: link.thumbnailUrl!,
-                      height: 180,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => _thumbFallback(brutal, net),
-                      placeholder: (_, _) => _thumbFallback(brutal, net),
-                    ),
-                  )
-                else
-                  _thumbFallback(brutal, net),
+                _cover(brutal, net, link),
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(
@@ -206,7 +193,7 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
                       _InfoRow(label: 'Nota', value: link.note?.isNotEmpty == true ? link.note! : 'Sin nota'),
                       _InfoRow(label: 'Creado', value: fmt.format(link.createdAt)),
                       _InfoRow(label: 'Actualizado', value: fmt.format(link.updatedAt)),
-                      _InfoRow(label: 'Metadatos', value: link.metadataStatus),
+                      _InfoRow(label: 'Vista previa', value: _previewStatusLabel(link.metadataStatus)),
                     ],
                   ),
                 ),
@@ -346,12 +333,95 @@ class _LinkDetailScreenState extends ConsumerState<LinkDetailScreen> {
     );
   }
 
-  Widget _thumbFallback(BrutalTheme brutal, SocialNetwork net) {
-    return Container(
-      height: 140, width: double.infinity, color: net.color,
-      alignment: Alignment.center,
-      child: Text(net.icon, style: TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: brutal.ink)),
+  Widget _cover(BrutalTheme brutal, SocialNetwork net, Link link) {
+    final thumb = link.thumbnailUrl;
+    final Widget content;
+    if (thumb != null && thumb.isNotEmpty) {
+      content = CachedNetworkImage(
+        imageUrl: thumb,
+        height: 220,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        fadeInDuration: const Duration(milliseconds: 150),
+        placeholder: (_, _) => _coverLoading(brutal, net),
+        errorWidget: (_, _, _) => _coverFallback(brutal, net, link),
+      );
+    } else if (link.metadataStatus == 'pending') {
+      content = _coverLoading(brutal, net);
+    } else {
+      content = _coverFallback(brutal, net, link);
+    }
+    return GestureDetector(
+      onTap: () => _open(link.url),
+      child: ClipRRect(borderRadius: brutal.borderRadius, child: content),
     );
+  }
+
+  Widget _coverLoading(BrutalTheme brutal, SocialNetwork net) {
+    return Container(
+      height: 220,
+      width: double.infinity,
+      color: net.color.withValues(alpha: 0.35),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(strokeWidth: 3, color: brutal.ink),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Cargando vista previa…',
+            style: TextStyle(color: brutal.ink, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _coverFallback(BrutalTheme brutal, SocialNetwork net, Link link) {
+    final host = (Uri.tryParse(link.url)?.host ?? '').replaceFirst('www.', '');
+    return Container(
+      height: 160,
+      width: double.infinity,
+      color: net.color,
+      padding: const EdgeInsets.all(16),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            net.icon,
+            style: TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: brutal.ink),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            host,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: brutal.ink),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Sin vista previa',
+            style: TextStyle(fontSize: 12, color: brutal.ink.withValues(alpha: 0.8)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _previewStatusLabel(String status) {
+    switch (status) {
+      case 'done':
+        return 'Lista';
+      case 'pending':
+        return 'Obteniendo…';
+      default:
+        return 'No disponible (puedes reintentar)';
+    }
   }
 
   Future<void> _open(String url) async {
