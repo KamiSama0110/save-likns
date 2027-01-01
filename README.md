@@ -185,17 +185,23 @@ flutter test
    storeFile=/ruta/absoluta/a/save-links-release.jks
    ```
 
-3. Compila el APK:
+3. Compila los APK con el script del proyecto:
 
    ```bash
-   flutter build apk --release
+   ./tool/build_release.sh
    ```
 
-El APK generado se encuentra en:
+Los APK quedan en la carpeta `dist/` con el nombre de la app, la versión y la arquitectura:
 
 ```text
-build/app/outputs/flutter-apk/app-release.apk
+dist/SaveLinks-<versión>-arm64-v8a.apk
+dist/SaveLinks-<versión>-armeabi-v7a.apk
+dist/SaveLinks-<versión>-x86_64.apk
 ```
+
+Casi todos los teléfonos actuales usan `arm64-v8a`. Para generar un único APK que sirva en cualquier arquitectura (más pesado) usa `./tool/build_release.sh universal`, que crea `dist/SaveLinks-<versión>-universal.apk`.
+
+La versión sale de `pubspec.yaml`. Si prefieres compilar a mano, `flutter build apk --release --split-per-abi` deja los archivos en `build/app/outputs/flutter-apk/` con el nombre estándar de Flutter (`app-<arquitectura>-release.apk`).
 
 ## Formato de backup
 
