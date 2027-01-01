@@ -51,14 +51,6 @@ android {
             }
         }
     }
-
-    applicationVariants.configureEach {
-        outputs.configureEach {
-            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            val abi = output.filters.find { it.filterType == "ABI" }?.identifier ?: "universal"
-            output.outputFileName = "SaveLinks-${versionName}-${abi}.apk"
-        }
-    }
 }
 
 kotlin {
